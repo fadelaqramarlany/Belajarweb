@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Belajar Yuk dengan Fadel — 30 Soal</title>
+  <style>
+    :root{--bg:#f6fbff;--card:#ffffff;--accent:#0ea5a4;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;margin:0;background:linear-gradient(180deg,#e6f7f7 0%,#f6fbff 100%);display:flex;align-items:center;justify-content:center;min-height:100vh;color:#0f1724}
+    .app{width:920px;max-width:96vw;padding:20px;border-radius:12px;background:var(--card);box-shadow:0 10px 30px rgba(2,6,23,0.08)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted)}
+    main{margin-top:16px;display:grid;grid-template-columns:2fr 1fr;gap:16px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.98),white);padding:18px;border-radius:10px}
+    .question-num{font-size:13px;color:var(--muted)}
+    .question{margin:12px 0 18px;font-size:18px}
+    .options{display:grid;gap:10px}
+    .opt{padding:12px 14px;border-radius:8px;border:1px solid rgba(2,6,23,0.06);cursor:pointer;background:#fbffff;transition:transform .08s ease,box-shadow .12s ease}
+    .opt:hover{transform:translateY(-2px)}
+    .opt.correct{border-color:#10b981;background:linear-gradient(90deg,rgba(16,185,129,0.08),#fbffff)}
+    .opt.wrong{border-color:#ef4444;background:linear-gradient(90deg,rgba(239,68,68,0.06),#fff)}
+    .meta{font-size:13px;color:var(--muted);margin-top:8px}
+    .sidebar{display:flex;flex-direction:column;gap:12px}
+    .stat{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:linear-gradient(180deg,#fbffff,#f7feff);border:1px solid rgba(2,6,23,0.04)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    button{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-muted{background:#eef2ff;color:#0f1724}
+    footer{margin-top:14px;font-size:13px;color:var(--muted);text-align:center}
+    .small{font-size:13px;color:var(--muted)}
+    @media (max-width:800px){main{grid-template-columns:1fr} .sidebar{order:2}}
+  </style>
+</head>
+<body>
+  <div class="app" role="application">
+    <header>
+      <div class="brand">
+        <div class="logo">F</div>
+        <div>
+          <h1>Belajar Yuk — dengan Fadel</h1>
+          <p class="lead">30 soal campuran untuk SD &amp; SMP — jawab, kalau salah langsung diganti soal baru.</p>
+        </div>
+      </div>
+      <div class="small">Mode: <strong id="modeLabel">Latihan</strong></div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="question-num"><span id="questionIndex">0</span> / <span id="totalQuestions">30</span></div>
+        <div class="question" id="questionText">Memuat soal...</div>
+
+        <div class="options" id="optionsContainer" role="list">
+          <!-- options inserted here -->
+        </div>
+
+        <div class="meta" id="metaInfo">Mata pelajaran: <span id="subjectLabel">-</span> · Tingkat: <span id="levelLabel">-</span></div>
+
+        <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div class="controls">
+            <button id="nextBtn" class="btn-muted">Lewati</button>
+            <button id="restartBtn" class="btn-primary">Mulai Lagi</button>
+          </div>
+          <div class="small">Waktu: <span id="timer">00:00</span></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="stat">
+          <div>Skor</div>
+          <div><strong id="score">0</strong></div>
+        </div>
+        <div class="stat">
+          <div>Soal tersisa</div>
+          <div><strong id="remaining">30</strong></div>
+        </div>
+        <div class="stat">
+          <div>Benar</div>
+          <div><strong id="correctCount">0</strong></div>
+        </div>
+        <div class="stat">
+          <div>Salah</div>
+          <div><strong id="wrongCount">0</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-direction:column">
+          <button id="showAllBtn" class="btn-muted">Tampilkan Semua Soal (debug)</button>
+          <button id="shuffleBtn" class="btn-muted">Acak Soal</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer>Semua soal dibuat untuk latihan — mata pelajaran SD &amp; SMP. Nama pembuat: Fadel.</footer>
+  </div>
+
+  <script>
+    // Daftar 30 soal, campuran SD & SMP, berbagai mata pelajaran
+    const QUESTION_BANK = [
+      {id:1,level:'SD',subject:'Matematika',q:'Berapakah hasil 7 + 8?',opts:['13','14','15','16'],a:'15'},
+      {id:2,level:'SD',subject:'IPS',q:'Ibu kota Indonesia adalah?',opts:['Bandung','Medan','Jakarta','Surabaya'],a:'Jakarta'},
+      {id:3,level:'SD',subject:'Bahasa Indonesia',q:'Sinonim kata "besar" adalah?',opts:['kecil','tinggi','luas','sedikit'],a:'luas'},
+      {id:4,level:'SD',subject:'IPA',q:'Benda yang dapat mengapung di air biasanya memiliki massa jenis yang...',opts:['lebih besar','lebih kecil','sama','tak tentu'],a:'lebih kecil'},
+      {id:5,level:'SD',subject:'Matematika',q:'Berapakah hasil 9 × 6?',opts:['54','45','63','48'],a:'54'},
+      {id:6,level:'SD',subject:'Bahasa Inggris',q:'What is the English word for "kucing"?',opts:['Dog','Cat','Bird','Cow'],a:'Cat'},
+      {id:7,level:'SD',subject:'Pendidikan Kewarganegaraan',q:'Lambang negara Indonesia adalah?',opts:['Garuda Pancasila','Singa','Rajawali','Macan'],a:'Garuda Pancasila'},
+      {id:8,level:'SD',subject:'Matematika',q:'Jika 12 dibagi 3 hasilnya?',opts:['4','3','5','6'],a:'4'},
+      {id:9,level:'SD',subject:'IPA',q:'Sumber energi utama bagi tumbuhan adalah?',opts:['Air','Mineral','Cahaya matahari','Karbondioksida'],a:'Cahaya matahari'},
+      {id:10,level:'SD',subject:'Bahasa Indonesia',q:'Kata berimbuhan dari kata dasar "ajar" adalah?',opts:['mengajar','ajar','terajar','peajar'],a:'mengajar'},
+
+      {id:11,level:'SMP',subject:'Matematika',q:'Penyelesaian untuk x dari 2x + 3 = 11 adalah?',opts:['3','4','5','6'],a:'4'},
+      {id:12,level:'SMP',subject:'IPA',q:'Proses perubahan air menjadi uap disebut?',opts:['kondensasi','penguapan','presipitasi','infiltrasi'],a:'penguapan'},
+      {id:13,level:'SMP',subject:'Bahasa Inggris',q:'Choose the correct form: I ___ to school every day.',opts:['go','goes','went','gone'],a:'go'},
+      {id:14,level:'SMP',subject:'IPS',q:'Benua tempat Indonesia berada adalah?',opts:['Afrika','Asia','Eropa','Australia'],a:'Asia'},
+      {id:15,level:'SMP',subject:'Matematika',q:'Suku ke-3 barisan aritmetika 2, 5, 8,... adalah?',opts:['7','8','5','8'],a:'8'},
+      {id:16,level:'SMP',subject:'IPA',q:'Bagian tumbuhan yang berfungsi menghasilkan makanan adalah?',opts:['Akar','Batang','Daun','Bunga'],a:'Daun'},
+      {id:17,level:'SMP',subject:'Bahasa Indonesia',q:'Kalimat tanya yang benar untuk menanyakan alamat adalah?',opts:['Siapa alamatmu?','Di mana alamatmu?','Apa alamatmu?','Kapan alamatmu?'],a:'Di mana alamatmu?'},
+      {id:18,level:'SMP',subject:'Matematika',q:'Jika luas persegi panjang 24 dan panjang 6, maka lebarnya?',opts:['3','4','2','6'],a:'4'},
+      {id:19,level:'SMP',subject:'IPS',q:'Negara tetangga Indonesia di sebelah timur adalah?',opts:['Malaysia','Filipina','Timor Leste','Singapura'],a:'Timor Leste'},
+      {id:20,level:'SMP',subject:'Bahasa Inggris',q:'Translate: "Saya suka membaca" into English.',opts:['I like to read','I liking read','I am like reading','I likes read'],a:'I like to read'},
+
+      {id:21,level:'SD',subject:'Matematika',q:'Berapakah kelipatan dari 5 yang lebih kecil dari 20?',opts:['5,10,15','6,12,18','4,8,12','7,14,21'],a:'5,10,15'},
+      {id:22,level:'SMP',subject:'IPA',q:'Satuan panjang dalam SI adalah?',opts:['meter','liter','gram','kelvin'],a:'meter'},
+      {id:23,level:'SD',subject:'Bahasa Indonesia',q:'Antonim dari kata "panjang" adalah?',opts:['besar','pendek','lebar','cepat'],a:'pendek'},
+      {id:24,level:'SMP',subject:'Matematika',q:'Hasil dari 3^3 adalah?',opts:['6','9','27','81'],a:'27'},
+      {id:25,level:'SD',subject:'IPA',q:'Benda tajam dapat menyebabkan luka karena?',opts:['tekanan','gesekan','garis','panas'],a:'tekanan'},
+      {id:26,level:'SMP',subject:'IPS',q:'Sungai terpanjang di dunia adalah?',opts:['Nil','Amazon','Mississippi','Yangtze'],a:'Nil'},
+      {id:27,level:'SMP',subject:'Bahasa Inggris',q:'Which is a synonym of "happy"?',opts:['sad','angry','joyful','tired'],a:'joyful'},
+      {id:28,level:'SD',subject:'Matematika',q:'Jika Andi mempunyai 3 apel dan Budi 2 apel, berapa total apel mereka?',opts:['5','6','4','3'],a:'5'},
+      {id:29,level:'SMP',subject:'IPA',q:'Gas yang dihirup manusia untuk bernafas adalah?',opts:['Karbon dioksida','Oksigen','Nitrogen','Hidrojen'],a:'Oksigen'},
+      {id:30,level:'SMP',subject:'IPS',q:'Ibukota provinsi Jawa Barat adalah?',opts:['Bandung','Bekasi','Bogor','Depok'],a:'Bandung'}
+    ];
+
+    // Game vars
+    const TOTAL = 30; // jumlah soal yang diinginkan
+    let pool = []; // soal terpilih
+    let index = 0;
+    let score = 0;
+    let correct = 0;
+    let wrong = 0;
+    let startTime = null;
+    let timerInterval = null;
+
+    // UI elems
+    const qText = document.getElementById('questionText');
+    const optCont = document.getElementById('optionsContainer');
+    const qIndexEl = document.getElementById('questionIndex');
+    const totalEl = document.getElementById('totalQuestions');
+    const subjectLabel = document.getElementById('subjectLabel');
+    const levelLabel = document.getElementById('levelLabel');
+    const scoreEl = document.getElementById('score');
+    const remainingEl = document.getElementById('remaining');
+    const correctEl = document.getElementById('correctCount');
+    const wrongEl = document.getElementById('wrongCount');
+    const timerEl = document.getElementById('timer');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const showAllBtn = document.getElementById('showAllBtn');
+
+    totalEl.textContent = TOTAL;
+
+    function startGame(){
+      // pilih TOTAL soal secara acak dari bank (unique)
+      pool = shuffleArray([...QUESTION_BANK]).slice(0, TOTAL);
+      index = 0; score = 0; correct = 0; wrong = 0;
+      startTime = Date.now();
+      updateStats();
+      renderQuestion();
+      startTimer();
+    }
+
+    function renderQuestion(){
+      if(index >= pool.length){
+        finishGame();
+        return;
+      }
+      const cur = pool[index];
+      qIndexEl.textContent = index+1;
+      qText.textContent = cur.q;
+      subjectLabel.textContent = cur.subject;
+      levelLabel.textContent = cur.level;
+
+      // build options
+      optCont.innerHTML = '';
+      const options = shuffleArray([...cur.opts]);
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.textContent = opt;
+        btn.setAttribute('data-value', opt);
+        btn.addEventListener('click', () => selectOption(btn, cur));
+        optCont.appendChild(btn);
+      });
+
+      remainingEl.textContent = pool.length - index;
+    }
+
+    function selectOption(button, question){
+      if(button.disabled) return;
+      const chosen = button.getAttribute('data-value');
+      if(chosen === question.a){
+        // benar: beri efek, tambah skor, lalu pindah ke soal berikutnya
+        button.classList.add('correct');
+        score += 10; correct += 1;
+        updateStats();
+        setTimeout(()=>{
+          index++;
+          renderQuestion();
+        },600);
+      } else {
+        // salah: beri efek salah, tambah wrong, lalu langsung ganti soal baru (index++)
+        button.classList.add('wrong');
+        wrong += 1;
+        updateStats();
+        // tunjukkan jawaban benar sebentar
+        Array.from(optCont.children).forEach(btn=>{
+          if(btn.getAttribute('data-value') === question.a) btn.classList.add('correct');
+          btn.disabled = true;
+        });
+        setTimeout(()=>{
+          // langsung ganti soal baru
+          index++;
+          renderQuestion();
+        },900);
+      }
+    }
+
+    function finishGame(){
+      stopTimer();
+      qText.textContent = `Selesai! Skor: ${score}. Benar: ${correct}. Salah: ${wrong}. Waktu: ${formatTime(Math.floor((Date.now()-startTime)/1000))}`;
+      optCont.innerHTML = '<div class="small">Klik "Mulai Lagi" untuk mengulang dengan soal baru.</div>';
+      subjectLabel.textContent = '-';
+      levelLabel.textContent = '-';
+      qIndexEl.textContent = TOTAL;
+      remainingEl.textContent = 0;
+    }
+
+    function updateStats(){
+      scoreEl.textContent = score;
+      correctEl.textContent = correct;
+      wrongEl.textContent = wrong;
+      remainingEl.textContent = Math.max(0, pool.length - index);
+    }
+
+    function shuffleArray(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+      }
+      return arr;
+    }
+
+    // Timer
+    function startTimer(){
+      timerEl.textContent = '00:00';
+      if(timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(()=>{
+        const s = Math.floor((Date.now()-startTime)/1000);
+        timerEl.textContent = formatTime(s);
+      },500);
+    }
+    function stopTimer(){ if(timerInterval) clearInterval(timerInterval); }
+    function formatTime(sec){ const m=Math.floor(sec/60); const s=sec%60; return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+
+    // Controls
+    nextBtn.addEventListener('click', ()=>{
+      index++;
+      renderQuestion();
+    });
+    restartBtn.addEventListener('click', ()=>{
+      startGame();
+    });
+    shuffleBtn.addEventListener('click', ()=>{
+      pool = shuffleArray(pool);
+      index = 0; updateStats(); renderQuestion();
+    });
+    showAllBtn.addEventListener('click', ()=>{
+      // debug: tampilkan semua soal di alert (atau console)
+      const list = pool.map((p,i)=>`${i+1}. [${p.level}] ${p.subject} — ${p.q}`).join('\n\n');
+      alert(list);
+    });
+
+    // start automatically
+    startGame();
+  </script>
+</body>
+</html>
